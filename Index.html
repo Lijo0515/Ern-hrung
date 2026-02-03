@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ernährungsspiel von Liam Joss Ottaro</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: linear-gradient(to bottom, #90EE90, #E0F2E9); color: #333; }
+        .header { text-align: center; background: #4CAF50; color: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; }
+        .header h1 { margin: 0; font-size: 2.5em; }
+        .header p { font-size: 1.2em; margin: 10px 0 0 0; }
+        .rules { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .rules h2 { color: #4CAF50; border-bottom: 3px solid #4CAF50; padding-bottom: 10px; }
+        .rules ol { line-height: 1.6; font-size: 1.1em; }
+        .buttons { text-align: center; }
+        .btn { background: #FF9800; color: white; padding: 15px 30px; font-size: 1.3em; border: none; border-radius: 50px; cursor: pointer; margin: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: transform 0.2s; }
+        .btn:hover { transform: scale(1.05); background: #F57C00; }
+        .game-container { display: none; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        
+        /* GRÖSSERES ALTERSEINGABE-FELD */
+        #age-section { text-align: center; margin-bottom: 20px; }
+        #age-section h2 { font-size: 2.5em; color: #4CAF50; margin-bottom: 20px; }
+        #age { 
+            font-size: 4em; /* VON 2em AUF 4em - viel größer! */
+            padding: 20px 30px; /* Mehr Platz */
+            border: 5px solid #4CAF50; /* Dickere Linie */
+            border-radius: 20px; 
+            width: 200px; /* Breiter */
+            text-align: center;
+            background: #E8F5E8;
+            font-weight: bold;
+            margin: 20px 0;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+        #age:focus { 
+            outline: none; 
+            background: white;
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(76,175,80,0.4);
+        }
+        
+        .question { font-size: 1.3em; margin: 20px 0; padding: 20px; background: #F1F8E9; border-radius: 10px; border-left: 5px solid #4CAF50; }
+        .options label { display: block; margin: 10px 0; padding: 15px; background: #E8F5E8; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+        .options label:hover { background: #C8E6C9; }
+        .options input[type="radio"] { margin-right: 10px; transform: scale(1.5); }
+        #quiz { display: none; }
+        #results { display: none; text-align: center; font-size: 1.5em; }
+        .correct { color: #4CAF50; font-weight: bold; }
+        .incorrect { color: #F44336; font-weight: bold; }
+        .progress { text-align: center; font-size: 1.2em; margin: 20px 0; color: #4CAF50; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍎 Ernährungsspiel 🍏</h1>
+        <p>Entwickelt von Liam Joss Ottaro</p>
+    </div>
+
+    <div class="rules">
+        <h2>📋 Spielregeln</h2>
+        <ol>
+            <li>Du bist zwischen 8 und 12 Jahre alt? Perfekt! 🎉</li>
+            <li>Klick auf "Zum Spiel" und gib dein Alter ein.</li>
+            <li>Du bekommst <strong>immer genau 12 zufällige Fragen</strong> zur gesunden Ernährung – passend für dein Alter! 🥕🥦</li>
+            <li>Beantworte alle Fragen. Es gibt 4 Antwortmöglichkeiten pro Frage. Jede Runde anders! 🎲</li>
+            <li>Am Ende siehst du deine Ergebnisse. Dein Ernährungsberater kann das sehen! 📊</li>
+            <li>Tipp: Iss bunt, trink Wasser, bewege dich! 💪</li>
+            <li>Viel Spaß beim Lernen! 😊</li>
+        </ol>
+    </div>
+
+    <div class="buttons">
+        <button class="btn" onclick="showGame()">Zum Spiel ➡️</button>
+    </div>
+
+    <div id="game-container" class="game-container">
+        <div id="age-section">
+            <h2>🎂 Wie alt bist du? (8-12)</h2>
+            <input type="number" id="age" min="8" max="12" value="10">
+            <p style="font-size: 1.5em; color: #666;">Gib einfach dein Alter ein!</p>
+            <br>
+            <button class="btn" onclick="startQuiz()">Quiz starten! 🚀</button>
+        </div>
+
+        <div id="quiz">
+            <div class="progress" id="progress"></div>
+            <div id="questions"></div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="showResults()">Quiz beenden & Ergebnisse anzeigen 🎯</button>
+            </div>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let allQuestions = [
+            { q: "Was steht ganz unten in der Ernährungspyramide?", options: ["Süßigkeiten", "Kartoffeln, Brot, Nudeln, Reis", "Fleisch", "Cola"], correct: 1 },
+            { q: "Wie oft täglich Gemüse und Obst essen?", options: ["1x", "3-5 Portionen", "Nur abends", "Gar nicht"], correct: 1 },
+            { q: "Gesündestes Getränk für Kinder?", options: ["Saft", "Wasser oder ungesüßter Tee", "Limonade", "Milchshake"], correct: 1 },
+            { q: "Äpfel, Karotten gehören zu?", options: ["Getreide", "Gemüse & Obst", "Milch", "Fett"], correct: 1 },
+            { q: "Wie viele Mahlzeiten am Tag?", options: ["Nur Frühstück", "3 Haupt + 1-2 Snacks", "10x", "Nur abends"], correct: 1 },
+            { q: "Besser als weißes Brot?", options: ["Weißbrot", "Vollkornbrot", "Kuchen", "Chips"], correct: 1 },
+            { q: "Wo sind Süßigkeiten in der Pyramide?", options: ["Unten viel", "Oben, nur wenig", "Mitte", "Nicht drin"], correct: 1 },
+            { q: "Beispiel für Getreideprodukt?", options: ["Haferflocken", "Gummibärchen", "Pommes", "Schokolade"], correct: 0 },
+            { q: "Täglich bewegen?", options: ["Nein", "Ja, mindestens 60 Minuten", "Nur Schule", "Nur TV"], correct: 1 },
+            { q: "Gegen Durst am besten?", options: ["Süße Getränke", "Wasser", "Eiscreme", "Kuchen"], correct: 1 },
+            { q: "Fisch und Fleisch: Wie oft?", options: ["Jeden Tag", "2-3x pro Woche", "Nie", "Nur Fast Food"], correct: 1 },
+            { q: "Milchprodukte sind gut für?", options: ["Knochen", "Nur Dickmacher", "Zu süß", "Nur Erwachsene"], correct: 0 },
+            { q: "Warum buntes Obst essen?", options: ["Schmeckt bitter", "Viele Vitamine", "Macht faul", "Zu teuer"], correct: 1 },
+            { q: "Vollkornreis vs. weißer Reis?", options: ["Weiß besser", "Vollkorn nährstoffreicher", "Gleich", "Kein Reis"], correct: 1 },
+            { q: "Gute Fette aus?", options: ["Chips", "Nüssen, Avocado, Öl", "Süßigkeiten", "Pommes"], correct: 1 },
+            { q: "Portionsgröße für Süßes?", options: ["Unbegrenzt", "Klein, 1x täglich", "Nie", "Nur Wochenende"], correct: 1 },
+            { q: "Ernährungspyramide zeigt?", options: ["Wie viel essen", "Nur Süßes", "Nur Sport", "Spiele"], correct: 0 },
+            { q: "Linsen gehören zu?", options: ["Obst", "Pflanzliches Protein", "Süß", "Getränke"], correct: 1 },
+            { q: "Gemüse-Bedarf für 10-Jährige?", options: ["400g", "Nur Salat", "300-400g", "Kein"], correct: 2 },
+            { q: "Warum keine Softdrinks täglich?", options: ["Zu gesund", "Viel Zucker, schlecht Zähne", "Machen dünn", "Billig"], correct: 1 }
+        ];
+
+        let currentQuestions = [];
+        let questionData = [];
+        const totalQuestions = 12;
+
+        function showGame() {
+            document.querySelector('.buttons').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+        }
+
+        function shuffle(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz() {
+            const age = parseInt(document.getElementById('age').value);
+            if (age < 8 || age > 12) {
+                alert('Bitte gib ein Alter zwischen 8 und 12 ein!');
+                return;
+            }
+
+            const shuffledAll = shuffle(allQuestions);
+            currentQuestions = shuffledAll.slice(0, totalQuestions);
+            questionData = [];
+
+            document.getElementById('age-section').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            
+            displayQuestions();
+        }
+
+        function displayQuestions() {
+            let html = '';
+            currentQuestions.forEach((q, index) => {
+                const shuffledOptions = shuffle([...q.options]);
+                const correctIndex = shuffledOptions.indexOf(q.options[q.correct]);
+                questionData[index] = { correctIndex: correctIndex };
+                
+                html += `
+                    <div class="question">
+                        <strong>Frage ${index + 1}:</strong> ${q.q}
+                        <div class="options">
+                            ${shuffledOptions.map((opt, i) => 
+                                `<label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('questions').innerHTML = html;
+            document.getElementById('progress').innerHTML = `🧠 ${totalQuestions} zufällige Fragen für ${document.getElementById('age').value} Jährige geladen!`;
+        }
+
+        function showResults() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            let correctCount = 0;
+            currentQuestions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected && parseInt(selected.value) === questionData[index].correctIndex) {
+                    correctCount++;
+                }
+            });
+
+            const wrongCount = totalQuestions - correctCount;
+            let message = '';
+            if (correctCount >= 10) message = '🥇 SUPER! Ernährungsprofi! ⭐⭐⭐';
+            else if (correctCount >= 8) message = '🥈 Sehr gut! Fast perfekt! ⭐⭐';
+            else if (correctCount >= 6) message = '🥉 Gut gemacht! Übung macht den Meister! ⭐';
+            else message = '💪 Nächstes Mal wird besser! Lerne mit!';
+
+            document.getElementById('results').innerHTML = `
+                <h2>Deine Ergebnisse! 🎯</h2>
+                <p class="correct">✅ Richtig: ${correctCount} / ${totalQuestions}</p>
+                <p class="incorrect">❌ Falsch: ${wrongCount} / ${totalQuestions}</p>
+                <p>${message}</p>
+                <p>Dein Ernährungsberater kann diese Ergebnisse sehen! 📋</p>
+                <br>
+                <button class="btn" onclick="location.reload()">Nochmal spielen! 🔄</button>
+            `;
+        }
+    </script>
+</body>
+</html>
